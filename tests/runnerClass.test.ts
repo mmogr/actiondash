@@ -11,6 +11,15 @@ describe('runnerClass', () => {
     expect(runnerClass(['windows-2022'])).toBe('windows')
   })
 
+  it('counts the hosted Xcode images as macOS', () => {
+    // runs-on: xcode-27 is a hosted Mac like macos-26 is, and holds one of the
+    // same slots. Left in "other", a full macOS pool reads as empty.
+    expect(runnerClass(['xcode-27'])).toBe('macos')
+    expect(runnerClass(['xcode-27-xlarge'])).toBe('macos')
+    expect(runnerClass(['Xcode-28'])).toBe('macos')
+    expect(runnerClass(['self-hosted', 'xcode-27'])).toBe('self-hosted')
+  })
+
   it('is case and whitespace insensitive', () => {
     expect(runnerClass([' macOS-Latest '])).toBe('macos')
     expect(runnerClass(['UBUNTU-LATEST'])).toBe('linux')
@@ -36,6 +45,8 @@ describe('runnerClass', () => {
     expect(runnerClass(['mac-mini-01'])).toBe('other')
     expect(runnerClass(['mac-studio-ci'])).toBe('other')
     expect(runnerClass(['win-build-3'])).toBe('other')
+    // An operator's Mac labelled for the Xcode it carries is still their Mac.
+    expect(runnerClass(['self-xcode264'])).toBe('other')
   })
 
   it('keeps working for image names that have not been released yet', () => {

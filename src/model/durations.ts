@@ -64,14 +64,19 @@ export function recordCompleted(
     const existing = (next ?? map)[key]
     if (existing?.ids.includes(job.id)) continue
 
+    // The class is read off the newest job, not kept from the first: a job
+    // moved to another runner, or one whose label was filed under the wrong
+    // pool when it was first seen, would otherwise feed that pool's guesses
+    // for as long as the name lives.
+    const cls = jobRunnerClass(job)
     const record: DurationRecord = existing
       ? {
           secs: [...existing.secs, secs].slice(-KEEP),
           ids: [...existing.ids, job.id].slice(-KEEP),
-          cls: existing.cls,
+          cls,
           seenAt: nowMs,
         }
-      : { secs: [secs], ids: [job.id], cls: jobRunnerClass(job), seenAt: nowMs }
+      : { secs: [secs], ids: [job.id], cls, seenAt: nowMs }
     next = { ...(next ?? map), [key]: record }
   }
   return next ? evict(next) : map

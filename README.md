@@ -385,7 +385,8 @@ dashboard never presents one as clear:
   the device is back online.
 
 Jobs are grouped by the concurrency pool they draw from, read off the runner
-labels. Self-hosted is detected first and on purpose, because a self-hosted
+labels. The hosted Xcode images (`runs-on: xcode-27`) are Macs and count as
+macOS. Self-hosted is detected first and on purpose, because a self-hosted
 macOS runner uses your own capacity rather than the GitHub-hosted allowance.
 
 ### The plan setting, and why it is a guess that corrects itself
