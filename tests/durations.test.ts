@@ -123,6 +123,20 @@ describe('typical, range and fallback', () => {
     expect(fallbackSeconds(map, 'linux')).toBe(60 * 60)
     expect(fallbackSeconds(map, 'windows')).toBeUndefined()
   })
+
+  it('files a job under the pool its newest run used, not the one it was first seen in', () => {
+    // A record stored while xcode-27 still read as "other" has to come back to
+    // macOS on the next run, or it would steer the guesses of the wrong pool.
+    const key = durationKey(REPO, 'test-ui')
+    const stored: DurationMap = { [key]: { secs: [600], ids: [1], cls: 'other', seenAt: NOW } }
+
+    const map = recordCompleted(stored, REPO, [{ ...done(2, 'test-ui', 20), labels: ['xcode-27'] }], NOW + 1)
+
+    expect(map[key]?.cls).toBe('macos')
+    expect(map[key]?.secs).toEqual([600, 1200])
+    expect(fallbackSeconds(map, 'macos')).toBe(15 * 60)
+    expect(fallbackSeconds(map, 'other')).toBeUndefined()
+  })
 })
 
 describe('sanitiseDurations', () => {
